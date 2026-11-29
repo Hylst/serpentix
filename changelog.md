@@ -1,5 +1,11 @@
 # Changelog Serpentix
 
+## [1.2.1] 2026-08-03
+
+### Modifie
+- Le plein ecran elargit reellement le plateau : la colonne passe a la hauteur disponible et les statistiques disparaissent pour laisser la place au jeu.
+- Un bouton Plein ecran lisible remplace l'icone seule dans l'en-tete du plateau.
+
 ## [1.2.0] 2026-08-03
 
 ### Ajoute

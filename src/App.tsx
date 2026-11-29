@@ -521,7 +521,7 @@ export default function App() {
         }
       `}</style>
 
-      <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-4 sm:py-8">
+      <div className={`mx-auto flex min-h-screen w-full flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-4 ${isFullscreen ? "max-w-[min(72rem,calc(100dvh-7rem))] py-2" : "max-w-2xl py-8"}`}>
         <motion.header
           initial={{ opacity: 0, y: -18 }}
           animate={{ opacity: 1, y: 0 }}
@@ -592,17 +592,19 @@ export default function App() {
         </motion.header>
 
         {/* Stats */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.1 }}
-          className="grid grid-cols-4 gap-2 sm:gap-3"
-        >
-          <Stat label="Score" value={state.score} />
-          <Stat label="Record" value={state.highScore} highlight={newRecord} />
-          <Stat label={getLevel(state.levelIndex) ? `Niveau ${state.levelIndex + 1}` : "Niveau"} value={getLevel(state.levelIndex) ? `${state.levelIndex + 1}` : "∞"} />
-          <Stat label="Longueur" value={state.snake.length} />
-        </motion.div>
+        {!isFullscreen && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.1 }}
+            className="grid grid-cols-4 gap-2 sm:gap-3"
+          >
+            <Stat label="Score" value={state.score} />
+            <Stat label="Record" value={state.highScore} highlight={newRecord} />
+            <Stat label={getLevel(state.levelIndex) ? `Niveau ${state.levelIndex + 1}` : "Niveau"} value={getLevel(state.levelIndex) ? `${state.levelIndex + 1}` : "∞"} />
+            <Stat label="Longueur" value={state.snake.length} />
+          </motion.div>
+        )}
 
         {/* Stats panel */}
         <AnimatePresence>
@@ -666,6 +668,9 @@ export default function App() {
                   {phase === "paused" ? "Reprendre" : "Pause"}
                 </GhostButton>
               )}
+              <GhostButton onClick={toggleFullscreen} className="!py-1.5 !text-xs">
+                {isFullscreen ? "Quitter" : "Plein écran"}
+              </GhostButton>
             </div>
           </div>
 
@@ -827,7 +832,7 @@ export default function App() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="pb-2 text-center"
+          className={`pb-2 text-center ${isFullscreen ? "hidden" : ""}`}
         >
           <p className="text-[11px] text-emerald-400/60">
             {state.wallsOn ? "Les murs sont mortels." : "Les bords sont traversables."}{" "}
