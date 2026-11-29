@@ -353,6 +353,8 @@ export default function App() {
   useEffect(() => {
     if (phase !== "running") return;
     const handle = window.setInterval(() => {
+      // Laisse le temps de rejoindre le pave tactile apres le lancement.
+      if (Date.now() - gameStartRef.current < 1200) return;
       setState((prev) => {
         const result = tick(prev);
         return result.kind === "noop" ? prev : result.state;
