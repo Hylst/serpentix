@@ -543,7 +543,7 @@ export default function GameCanvas({
     <canvas
       ref={canvasRef}
       className="block h-auto w-full rounded-2xl"
-      style={{ aspectRatio: "1 / 1", touchAction: "none" }}
+      style={{ aspectRatio: "1 / 1", touchAction: "pinch-zoom" }}
       aria-label="Plateau de jeu Snake"
     />
   );
