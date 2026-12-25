@@ -73,18 +73,19 @@ const Stat = ({
 );
 
 const IconToggle = ({
-  label, active, onClick, children,
+  label, active, onClick, children, className = "",
 }: {
-  label: string; active: boolean; onClick: () => void; children: React.ReactNode;
+  label: string; active: boolean; onClick: () => void; children: React.ReactNode; className?: string;
 }) => (
   <motion.button
     type="button" aria-label={label} aria-pressed={active} title={label}
     onClick={onClick} whileTap={{ scale: 0.88 }} whileHover={{ scale: 1.06 }}
     className={[
-      "flex h-10 w-10 items-center justify-center rounded-xl border transition",
+      "flex h-11 w-11 items-center justify-center rounded-xl border transition",
       active
         ? "border-emerald-500/60 bg-emerald-500/20 text-emerald-200 shadow-[0_0_14px_rgba(16,185,129,0.3)]"
         : "border-emerald-900/70 bg-emerald-950/50 text-emerald-500/60 hover:text-emerald-300",
+      className,
     ].join(" ")}
   >
     {children}
@@ -117,7 +118,7 @@ const GhostButton = ({
   <motion.button
     type="button" onClick={onClick} whileTap={{ scale: 0.96 }} whileHover={{ scale: 1.03 }}
     className={[
-      "rounded-xl border border-emerald-700/60 bg-emerald-900/40 px-4 py-2.5 text-sm font-bold text-emerald-100 transition hover:bg-emerald-800/50",
+      "inline-flex min-h-[44px] items-center justify-center rounded-xl border border-emerald-700/60 bg-emerald-900/40 px-4 py-2.5 text-sm font-bold text-emerald-100 transition hover:bg-emerald-800/50",
       className,
     ].join(" ")}
   >
@@ -136,6 +137,8 @@ export default function App() {
   const [newRecord, setNewRecord] = useState(false);
   const [showStats, setShowStats] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
+  const [coarse, setCoarse] = useState(false);
+  const coarseRef = useRef(false);
 
   const shellRef = useRef<HTMLDivElement | null>(null);
   const prevSnakeRef = useRef(state.snake);
@@ -169,6 +172,9 @@ export default function App() {
   /* ----------------------------- Actions ----------------------------- */
 
   const startGame = useCallback(() => {
+    if (coarseRef.current && !document.fullscreenElement) {
+      shellRef.current?.requestFullscreen?.().catch(() => { /* repli : reste dans la page */ });
+    }
     audio.unlock();
     audio.playClick();
     audio.resetEatCount();
@@ -280,6 +286,14 @@ export default function App() {
     const onChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: coarse), (hover: none)");
+    const apply = () => { coarseRef.current = mq.matches; setCoarse(mq.matches); };
+    apply();
+    mq.addEventListener?.("change", apply);
+    return () => mq.removeEventListener?.("change", apply);
   }, []);
 
   /* ----------------------------- Clavier ----------------------------- */
@@ -514,7 +528,7 @@ export default function App() {
   return (
     <div
       ref={shellRef}
-      className="min-h-screen overflow-y-auto bg-gradient-to-br from-slate-950 via-[#02150f] to-emerald-950 text-slate-100"
+      className="h-[100dvh] min-h-0 overflow-hidden bg-gradient-to-br from-slate-950 via-[#02150f] to-emerald-950 text-slate-100"
     >
       <style>{`
         @keyframes shimmer {
@@ -523,18 +537,18 @@ export default function App() {
         }
       `}</style>
 
-      <div className={`mx-auto flex min-h-screen w-full flex-col gap-4 px-3 py-4 sm:gap-5 sm:px-4 ${isFullscreen ? "max-w-[min(72rem,calc(100dvh-7rem))] py-2" : "max-w-2xl py-8"}`}>
+      <div className={`serp-inner mx-auto flex h-full min-h-0 w-full flex-col gap-2 px-2 py-2 sm:gap-3 sm:px-4 ${isFullscreen ? "max-w-5xl py-1" : "max-w-2xl sm:py-4"}`}>
         <motion.header
           initial={{ opacity: 0, y: -18 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: "easeOut" }}
-          className="flex flex-wrap items-center justify-between gap-2"
+          className="serp-header flex shrink-0 flex-wrap items-center justify-between gap-2"
         >
           <div className="flex items-center gap-3">
             <motion.div
               animate={{ rotate: [0, 8, -8, 0] }}
               transition={{ repeat: Infinity, duration: 5, ease: "easeInOut" }}
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-lime-300 to-emerald-600 text-emerald-950 shadow-lg shadow-emerald-700/50"
+              className="coarse-hide flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-lime-300 to-emerald-600 text-emerald-950 shadow-lg shadow-emerald-700/50"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="h-6 w-6">
                 <path d="M3 12c4-6 14-6 18 0" strokeLinecap="round" />
@@ -546,7 +560,7 @@ export default function App() {
               <h1 className="bg-gradient-to-r from-lime-200 via-emerald-300 to-teal-300 bg-clip-text text-xl font-black tracking-tight text-transparent sm:text-2xl">
                 Serpentix
               </h1>
-              <p className="text-[11px] text-emerald-300/70">
+              <p className="coarse-hide text-[11px] text-emerald-300/70">
                 Le serpent qui danse au rythme du synthwave
               </p>
             </div>
@@ -566,7 +580,7 @@ export default function App() {
                 <path d="M18.5 5.5a9 9 0 0 1 0 13" strokeLinecap="round" />
               </svg>
             </IconToggle>
-            <IconToggle label="Statistiques" active={showStats} onClick={toggleShowStats}>
+            <IconToggle label="Statistiques" active={showStats} onClick={toggleShowStats} className="coarse-hide">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5">
                 <path d="M3 3v18h18M7 16l4-8 4 4 4-6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -599,7 +613,7 @@ export default function App() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.1 }}
-            className="grid grid-cols-4 gap-2 sm:gap-3"
+            className="coarse-hide grid shrink-0 grid-cols-4 gap-2 sm:gap-3"
           >
             <Stat label="Score" value={state.score} />
             <Stat label="Record" value={state.highScore} highlight={newRecord} />
@@ -632,9 +646,9 @@ export default function App() {
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className={`${panel} p-2.5 sm:p-4`}
+          className={`${panel} serp-board flex min-h-0 flex-1 flex-col p-2 sm:p-3`}
         >
-          <div className="flex items-center justify-between gap-3 px-1 pb-2.5">
+          <div className="flex shrink-0 items-center justify-between gap-2 px-1 pb-2">
             <div className="min-w-0">
               <motion.div
                 key={state.levelIndex}
@@ -650,33 +664,42 @@ export default function App() {
                 )}
               </motion.div>
               <div className="text-[11px] text-emerald-300/70">
-                Pommes : {state.applesInLevel}/{level.applesToClear}
+                Pommes : {state.applesInLevel}/{level.applesToClear} · Score : {state.score}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               <motion.button
                 type="button" onClick={toggleWalls} whileTap={{ scale: 0.93 }}
+                aria-label={state.wallsOn ? "Murs mortels, passer aux murs traversables" : "Murs traversables, passer aux murs mortels"}
                 className={[
-                  "rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition",
+                  "min-h-[44px] rounded-xl border px-2.5 text-[11px] font-semibold transition",
                   state.wallsOn
                     ? "border-rose-500/50 bg-rose-500/15 text-rose-200"
                     : "border-cyan-500/50 bg-cyan-500/15 text-cyan-200",
                 ].join(" ")}
               >
-                {state.wallsOn ? "Murs : mortels" : "Murs : traversables"}
+                Murs
               </motion.button>
               {(phase === "running" || phase === "paused") && (
-                <GhostButton onClick={togglePause} className="!py-1.5 !text-xs">
-                  {phase === "paused" ? "Reprendre" : "Pause"}
-                </GhostButton>
+                <IconToggle label={phase === "paused" ? "Reprendre" : "Mettre en pause"} active={phase === "paused"} onClick={togglePause}>
+                  {phase === "paused" ? (
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5"><path d="M8 5v14l11-7L8 5Z" /></svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+                  )}
+                </IconToggle>
               )}
-              <GhostButton onClick={toggleFullscreen} className="!py-1.5 !text-xs">
-                {isFullscreen ? "Quitter" : "Plein écran"}
-              </GhostButton>
+              <IconToggle label={isFullscreen ? "Quitter le plein écran" : "Mode plein écran"} active={isFullscreen} onClick={toggleFullscreen}>
+                {isFullscreen ? (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5"><path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} className="h-5 w-5"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                )}
+              </IconToggle>
             </div>
           </div>
 
-          <div className="mb-2.5 h-2 overflow-hidden rounded-full bg-emerald-950/80">
+          <div className="mb-2 h-2 shrink-0 overflow-hidden rounded-full bg-emerald-950/80">
             <motion.div
               className="h-full rounded-full bg-gradient-to-r from-lime-400 to-emerald-400 shadow-[0_0_10px_rgba(132,204,22,0.6)]"
               initial={false}
@@ -685,12 +708,13 @@ export default function App() {
             />
           </div>
 
-          <div
-            className="relative select-none"
-            onTouchStart={onTouchStart}
-            onTouchEnd={onTouchEnd}
-          >
-            <GameCanvas dataRef={renderRef} fxRef={fxRef} />
+          <div className="board-area relative flex min-h-0 w-full flex-1 items-center justify-center">
+            <div
+              className="board-square relative select-none"
+              onTouchStart={onTouchStart}
+              onTouchEnd={onTouchEnd}
+            >
+              <GameCanvas dataRef={renderRef} fxRef={fxRef} />
 
             <AnimatePresence>
               {newRecord && phase === "running" && (
@@ -720,12 +744,12 @@ export default function App() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 10, scale: 0.98 }}
                     transition={{ type: "spring", stiffness: 260, damping: 22 }}
-                    className="w-[min(92%,26rem)] rounded-2xl border border-emerald-700/50 bg-gradient-to-b from-slate-900/95 to-emerald-950/95 p-6 text-center shadow-2xl shadow-emerald-950/60"
+                    className="max-h-full w-[min(94%,26rem)] overflow-y-auto rounded-2xl border border-emerald-700/50 bg-gradient-to-b from-slate-900/95 to-emerald-950/95 p-4 text-center shadow-2xl shadow-emerald-950/60 sm:p-6"
                   >
                     <motion.div
                       animate={{ scale: [1, 1.08, 1], rotate: [0, 3, -3, 0] }}
                       transition={{ repeat: Infinity, duration: 3, ease: "easeInOut" }}
-                      className="mx-auto mb-4 inline-flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-lime-300 to-emerald-500 text-emerald-950 shadow-lg shadow-emerald-600/30"
+                      className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-lime-300 to-emerald-500 text-emerald-950 shadow-lg shadow-emerald-600/30 sm:h-16 sm:w-16"
                     >
                       {phase === "menu" && (
                         <svg viewBox="0 0 24 24" fill="currentColor" className="ml-1 h-8 w-8">
@@ -770,21 +794,49 @@ export default function App() {
                     </PrimaryButton>
 
                     {phase === "menu" && (
-                      <p className="mt-4 text-[11px] leading-relaxed text-emerald-400/60">
-                        Flèches / ZQSD / WASD pour se déplacer · Espace : pause
-                        <br />
-                        Sur mobile : glissez le doigt sur le plateau
-                        <br />
-                        Power-ups : ★ invincible · 🧲 aimant · ⏱ ralenti
-                      </p>
+                      <div className="mt-3 text-[11px] leading-relaxed text-emerald-400/60">
+                        <p className="keys-only">Flèches / ZQSD / WASD pour se déplacer · Espace : pause</p>
+                        <p className="touch-only">Glissez le doigt sur le plateau ou utilisez le pavé tactile en bas à droite.</p>
+                        <p className="mt-1">Power-ups : ★ invincible · 🧲 aimant · ⏱ ralenti</p>
+                      </div>
                     )}
                   </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {coarse && phase === "running" && (
+              <div
+                className="absolute bottom-2 right-2 z-20 grid grid-cols-3 grid-rows-2 gap-1 touch-none"
+                onTouchStart={(e) => e.stopPropagation()}
+                onTouchEnd={(e) => e.stopPropagation()}
+                aria-label="Pavé tactile de direction"
+              >
+                {(
+                  [
+                    ["UP", "col-start-2", "M6 15l6-6 6 6"],
+                    ["LEFT", "col-start-1 row-start-2", "M15 6l-6 6 6 6"],
+                    ["DOWN", "col-start-2 row-start-2", "M6 9l6 6 6-6"],
+                    ["RIGHT", "col-start-3 row-start-2", "M9 6l6 6-6 6"],
+                  ] as [Direction, string, string][]
+                ).map(([dir, cls, path]) => (
+                  <button
+                    key={dir} type="button"
+                    aria-label={dir === "UP" ? "Haut" : dir === "DOWN" ? "Bas" : dir === "LEFT" ? "Gauche" : "Droite"}
+                    onClick={() => onDirection(dir)}
+                    className={["flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-300/30 bg-slate-950/45 text-emerald-100/85 backdrop-blur-sm active:bg-emerald-500/40", cls].join(" ")}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="h-6 w-6">
+                      <path d={path} strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                ))}
+              </div>
+            )}
+            </div>
           </div>
 
-          <div className="mx-auto mt-3 flex w-full max-w-md items-center gap-2 text-[11px] text-emerald-300/70">
+          <div className="speed-bar mx-auto mt-2 flex w-full max-w-md shrink-0 items-center gap-2 text-[11px] text-emerald-300/70">
             <span>Lent</span>
             <div className="h-2 flex-1 overflow-hidden rounded-full bg-emerald-950/80">
               <motion.div
@@ -803,44 +855,17 @@ export default function App() {
           </div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 }}
-          className="mx-auto grid w-fit grid-cols-3 gap-2 sm:hidden"
-        >
-          {(
-            [
-              ["UP", "col-start-2", "M6 15l6-6 6 6"],
-              ["LEFT", "col-start-1 row-start-2", "M15 6l-6 6 6 6"],
-              ["DOWN", "col-start-2 row-start-2", "M6 9l6 6 6-6"],
-              ["RIGHT", "col-start-3 row-start-2", "M9 6l6 6-6 6"],
-            ] as [Direction, string, string][]
-          ).map(([dir, cls, path]) => (
-            <motion.button
-              key={dir} type="button" whileTap={{ scale: 0.82 }}
-              aria-label={dir === "UP" ? "Haut" : dir === "DOWN" ? "Bas" : dir === "LEFT" ? "Gauche" : "Droite"}
-              onClick={() => (phase === "menu" ? startGame() : onDirection(dir))}
-              className={["h-14 w-14 rounded-xl border border-emerald-700/50 bg-emerald-900/40 text-emerald-200 transition hover:bg-emerald-800/50 active:bg-emerald-500/30", cls].join(" ")}
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} className="mx-auto h-6 w-6">
-                <path d={path} strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </motion.button>
-          ))}
-        </motion.div>
-
         <motion.footer
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className={`pb-2 text-center ${isFullscreen ? "hidden" : ""}`}
+          className="serp-footer shrink-0 pb-1 text-center"
         >
-          <p className="text-[11px] text-emerald-400/60">
+          <p className="coarse-hide text-[11px] text-emerald-400/60">
             {state.wallsOn ? "Les murs sont mortels." : "Les bords sont traversables."}{" "}
             La vitesse augmente à chaque pomme et à chaque niveau.
           </p>
-          <p className="mt-1.5 text-[11px] font-medium text-emerald-300/50">
+          <p className="mt-0.5 text-[10px] font-medium text-emerald-300/50">
             Créé par <span className="text-emerald-200/80">Hylst, Geoffroy</span>{" "}
             avec l'aide d'une IA
           </p>
@@ -859,7 +884,7 @@ export default function App() {
                 <p><strong className="text-white">Algorithmes notables :</strong> la vitesse augmente à chaque pomme mangée et à chaque niveau franchi, avec 3 power-ups temporaires (invincibilité, aimant qui attire les pommes, ralenti) qui modifient les règles de collision en cours de partie.</p>
               </div>
               <div className="border-t border-emerald-400/10 p-4 text-center">
-                <button onClick={() => setShowInfo(false)} className="rounded-full bg-gradient-to-r from-lime-300 to-emerald-600 px-6 py-2.5 text-sm font-bold text-emerald-950 transition hover:brightness-110 active:scale-95">Fermer</button>
+                <button onClick={() => setShowInfo(false)} className="min-h-[44px] rounded-full bg-gradient-to-r from-lime-300 to-emerald-600 px-6 py-2.5 text-sm font-bold text-emerald-950 transition hover:brightness-110 active:scale-95">Fermer</button>
               </div>
             </div>
           </div>

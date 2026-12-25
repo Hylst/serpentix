@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+.touch-only { display: none !important; }
+.coarse-hide { }
+@media (pointer: coarse), (hover: none) {
+  .keys-only { display: none !important; }
+  .touch-only { display: block !important; }
+  .coarse-hide { display: none !important; }
+}
+
+.board-area { container-type: size; min-height: 0; }
+.board-square { width: min(100cqw, 100cqh); max-width: 100%; aspect-ratio: 1 / 1; flex: none; }
+.board-square > canvas { width: 100% !important; height: 100% !important; }
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  .speed-bar { display: none !important; }
+}
+
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 520px) {
+  .serp-inner { display: grid; grid-template-columns: minmax(0, 1fr) 208px; grid-template-rows: auto 1fr auto; gap: 6px; }
+  .serp-board { grid-column: 1; grid-row: 1 / span 3; }
+  .serp-header { grid-column: 2; grid-row: 1; flex-direction: column; align-items: center; justify-content: flex-start; }
+  .serp-header > div:last-child { flex-wrap: nowrap; }
+  .serp-footer { grid-column: 2; grid-row: 3; }
+  .speed-bar { display: none !important; }
+}
