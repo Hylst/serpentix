@@ -868,6 +868,7 @@ export default function App() {
           <p className="mt-0.5 text-[10px] font-medium text-emerald-300/50">
             Créé par <span className="text-emerald-200/80">Hylst, Geoffroy</span>{" "}
             avec l'aide d'une IA
+            <span className="block">Graphismes générés par IA</span>
           </p>
         </motion.footer>
 
@@ -877,7 +878,7 @@ export default function App() {
               <div className="p-6 space-y-3.5 text-sm leading-relaxed text-emerald-100/80">
                 <h3 className="bg-gradient-to-r from-lime-200 via-emerald-300 to-teal-300 bg-clip-text text-xl font-black text-transparent">Comment ce jeu a été fait</h3>
                 <p><strong className="text-white">Stack :</strong> React 19, TypeScript 5.9, Tailwind CSS 4, Vite 7, compilé en un seul fichier HTML. Animations avec Framer Motion.</p>
-                <p><strong className="text-white">Graphismes :</strong> le serpent et le plateau sont dessinés en Canvas 2D, l'interface autour (score, boutons) est en DOM/CSS.</p>
+                <p><strong className="text-white">Graphismes générés par IA :</strong> le serpent et le plateau sont dessinés en Canvas 2D, l'interface autour (score, boutons) est en DOM/CSS.</p>
                 <p><strong className="text-white">Musique &amp; sons :</strong> synthétisés en direct avec l'API Web Audio, aucun fichier audio chargé.</p>
                 <p><strong className="text-white">Interactions :</strong> flèches ou tactile pour diriger le serpent, murs activables (mortels ou traversables selon le niveau).</p>
                 <p><strong className="text-white">Architecture :</strong> logique de jeu pure (<code>snake.ts</code>) séparée du rendu Canvas (<code>GameCanvas.tsx</code>).</p>
